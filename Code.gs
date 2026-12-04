@@ -8,8 +8,8 @@
    *   Senders/_unverified      failed DMARC/DKIM: the From header may be forged
    *
    * The labels mirror the Inbox. Archive a message and its sender label is
-   * removed; move it back and the label returns. Once a day, sender labels that
-   * no longer hold any message are deleted. Everything runs inside your own
+   * removed; move it back and the label returns. On every run, sender labels
+   * that no longer hold any message are deleted. Everything runs inside your own
    * Google account and nothing is sent anywhere else.
    *
    * Install:   Services → + → Gmail API, paste this file and appsscript.json,
@@ -38,7 +38,7 @@
     // email.amazon.com and amazon.com share one label.
     GROUP_BY_ORG_DOMAIN: true,
 
-    TRIGGER_MINUTES: 5,
+    TRIGGER_MINUTES: 30,
     PRUNE_INTERVAL_HOURS: 0,
     MAX_RUNTIME_MS: 4.5 * 60 * 1000, // Apps Script kills a run at 6 minutes
     CHECKPOINT_EVERY: 100, // messages between saved progress points
@@ -46,6 +46,13 @@
     // Gmail allows each user about 250 quota units per second. Staying well
     // under leaves room for your phone and other apps using the same mailbox.
     UNITS_PER_SECOND: 100,
+
+    // When Gmail says "slow down": halve the pace and retry the same call this
+    // many times (waiting 2, 4, 8 s). If Gmail still refuses, save progress and
+    // resume in RESUME_AFTER_MINUTES instead of waiting for the next timer;
+    // each further refusal in a row doubles that wait.
+    RETRIES: 3,
+    RESUME_AFTER_MINUTES: 2,
 
     // Senders on these domains get a label per address, not per domain.
     PERSONAL_DOMAINS: [
@@ -73,6 +80,7 @@
   const STATE_KEY = 'STATE';
   const HANDLER = 'processEmails';
   const PRUNE_HANDLER = 'pruneEmptyLabels';
+  const RESUME_HANDLER = 'resumeEmails';
 
 
   /* ---------- Entry points ---------- */
@@ -114,16 +122,30 @@
           saveState_(state);
         }
       }
+      if (state.throttledRuns) {
+        state.throttledRuns = 0;
+        saveState_(state);
+      }
     } catch (e) {
-      // Being told to slow down is routine: progress is saved, so end the run
-      // quietly and resume on the next trigger. Anything else is a real error
-      // and is rethrown, so it shows on the Executions page and in Google's
-      // failure emails.
-      if (!isTransient_(e)) throw e;
-      console.warn(`Gmail asked to slow down; resuming next run. (${errorText_(e)})`);
+      // Hitting a limit is routine: progress is saved, so end the run quietly.
+      // Anything else is a real error and is rethrown, so it shows on the
+      // Executions page and in Google's failure emails.
+      if (isDailyLimit_(e)) {
+        console.warn(`Daily Google limit reached; the timer resumes once it resets. (${errorText_(e)})`);
+      } else if (isTransient_(e)) {
+        scheduleResume_(e);
+      } else {
+        throw e;
+      }
     } finally {
       lock.releaseLock();
     }
+  }
+
+  /** Called by the one-off trigger that scheduleResume_() creates. */
+  function resumeEmails() {
+    deleteTriggers_([RESUME_HANDLER]);
+    processEmails();
   }
 
   /**
@@ -174,6 +196,7 @@
     const triggers = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
     const state = loadState_();
     console.log(`Sync triggers: ${triggers.filter(h => h === HANDLER).length}`);
+    console.log(`Quick resume pending: ${triggers.includes(RESUME_HANDLER) ? 'yes' : 'no'}`);
     console.log(`Last pruned: ${state && state.lastPrunedAt ? new Date(state.lastPrunedAt).toISOString() : 'never'}`);
     console.log(JSON.stringify(state, null, 2));
   }
@@ -471,13 +494,35 @@
 
   /**
    * Runs one Gmail call, first waiting if needed so the run never spends more
-   * than CONFIG.UNITS_PER_SECOND. Apps Script can fire calls faster than Gmail
-   * allows, so pacing has to happen here rather than be left to retries.
+   * than the current pace (at most CONFIG.UNITS_PER_SECOND). If Gmail still
+   * says "slow down", the pace is halved and the same call retried after 2, 4,
+   * 8 s; each success nudges the pace back up. A daily limit is never retried.
    */
   function gmail_(units, call) {
-    const rate = CONFIG.UNITS_PER_SECOND;
+    const max = CONFIG.UNITS_PER_SECOND;
+    if (!bucket_) bucket_ = { rate: max, tokens: max, at: Date.now() };
+    for (let attempt = 1; ; attempt++) {
+      waitForBudget_(units);
+      try {
+        const result = call();
+        bucket_.rate = Math.min(max, bucket_.rate + 1);
+        return result;
+      } catch (e) {
+        if (!isTransient_(e) || isDailyLimit_(e) || attempt > CONFIG.RETRIES) throw e;
+        const wait = 2000 * 2 ** (attempt - 1);
+        bucket_.rate = Math.max(5, bucket_.rate / 2);
+        console.warn(`Gmail said slow down; retrying in ${wait / 1000}s at ` +
+          `${bucket_.rate} units/s. (${errorText_(e)})`);
+        Utilities.sleep(wait);
+        bucket_.tokens = 0;
+        bucket_.at = Date.now();
+      }
+    }
+  }
+
+  function waitForBudget_(units) {
     const now = Date.now();
-    if (!bucket_) bucket_ = { tokens: rate, at: now };
+    const rate = bucket_.rate;
     bucket_.tokens = Math.min(rate, bucket_.tokens + ((now - bucket_.at) / 1000) * rate);
     bucket_.at = now;
     if (bucket_.tokens < units) {
@@ -486,7 +531,29 @@
       bucket_.at = Date.now();
     }
     bucket_.tokens -= units;
-    return call();
+  }
+
+  /**
+   * After the in-run retries are used up, resume soon with a one-off trigger
+   * rather than waiting for the regular timer. Each refusal in a row doubles
+   * the wait; once it would be no sooner than the timer, the timer takes over.
+   */
+  function scheduleResume_(e) {
+    const state = loadState_();
+    const strikes = state ? (state.throttledRuns || 0) + 1 : 1;
+    if (state) {
+      state.throttledRuns = strikes;
+      saveState_(state);
+    }
+    const minutes = CONFIG.RESUME_AFTER_MINUTES * 2 ** (strikes - 1);
+    const pending = ScriptApp.getProjectTriggers()
+      .some(t => t.getHandlerFunction() === RESUME_HANDLER);
+    if (pending || minutes >= CONFIG.TRIGGER_MINUTES) {
+      console.warn(`Gmail still says slow down; resuming on the next timer run. (${errorText_(e)})`);
+      return;
+    }
+    ScriptApp.newTrigger(RESUME_HANDLER).timeBased().after(minutes * 60 * 1000).create();
+    console.warn(`Gmail still says slow down; resuming in ${minutes} min. (${errorText_(e)})`);
   }
 
   
@@ -512,9 +579,9 @@
     PropertiesService.getScriptProperties().setProperty(STATE_KEY, JSON.stringify(state));
   }
 
-function deleteTriggers_() {
+  function deleteTriggers_(handlers = [HANDLER, PRUNE_HANDLER, RESUME_HANDLER]) {
     ScriptApp.getProjectTriggers()
-      .filter(t => [HANDLER, PRUNE_HANDLER].includes(t.getHandlerFunction()))
+      .filter(t => handlers.includes(t.getHandlerFunction()))
       .forEach(t => ScriptApp.deleteTrigger(t));
   }
   
@@ -535,6 +602,12 @@ function deleteTriggers_() {
   function isNotFound_(e) {
     return /not found|\b404\b/i.test(errorText_(e));
   }
+
+  /** A per-day limit: retrying today won't help, so the run just ends. */
+  function isDailyLimit_(e) {
+    return /for one day|daily limit|dailyLimitExceeded/i.test(errorText_(e));
+  }
+
   function isTransient_(e) {
     const pattern = new RegExp([
       'rate limit', 'quota', 'too many', 'backend error', 'internal error',
