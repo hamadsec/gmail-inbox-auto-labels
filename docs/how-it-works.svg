@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+  <title id="t">Every 30 minutes the script asks Gmail what changed, makes each email's sender label match the Inbox, then deletes empty labels</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9AA0A6"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#3C4043" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="300" rx="24" fill="#F6F8FC"/>
+
+  <g filter="url(#shadow)" fill="#FFFFFF">
+    <rect x="40" y="36" width="190" height="172" rx="16"/>
+    <rect x="270" y="36" width="190" height="172" rx="16"/>
+    <rect x="500" y="36" width="190" height="172" rx="16"/>
+    <rect x="730" y="36" width="190" height="172" rx="16"/>
+  </g>
+
+  <!-- top accent bars -->
+  <rect x="40" y="36" width="190" height="6" rx="3" fill="#1A73E8"/>
+  <rect x="270" y="36" width="190" height="6" rx="3" fill="#F29900"/>
+  <rect x="500" y="36" width="190" height="6" rx="3" fill="#188038"/>
+  <rect x="730" y="36" width="190" height="6" rx="3" fill="#9334E6"/>
+
+  <g font-size="15" font-weight="700" fill="#fff" text-anchor="middle">
+    <circle cx="74" cy="76" r="16" fill="#1A73E8"/><text x="74" y="81">1</text>
+    <circle cx="304" cy="76" r="16" fill="#F29900"/><text x="304" y="81">2</text>
+    <circle cx="534" cy="76" r="16" fill="#188038"/><text x="534" y="81">3</text>
+    <circle cx="764" cy="76" r="16" fill="#9334E6"/><text x="764" y="81">4</text>
+  </g>
+
+  <g font-size="16" font-weight="700" fill="#202124">
+    <text x="58" y="122">Wake up</text>
+    <text x="288" y="122">What changed?</text>
+    <text x="518" y="122">Match the Inbox</text>
+    <text x="748" y="122">Tidy up</text>
+  </g>
+
+  <g font-size="13" fill="#5F6368">
+    <text x="58" y="148">A timer runs the</text>
+    <text x="58" y="166">script every</text>
+    <text x="58" y="184">30 minutes.</text>
+
+    <text x="288" y="148">Asks Gmail for every</text>
+    <text x="288" y="166">email that arrived or</text>
+    <text x="288" y="184">left since last time.</text>
+
+    <text x="518" y="148">In the Inbox: add its</text>
+    <text x="518" y="166">sender label. Gone:</text>
+    <text x="518" y="184">take the label off.</text>
+
+    <text x="748" y="148">Deletes sender labels</text>
+    <text x="748" y="166">that no longer hold</text>
+    <text x="748" y="184">any email.</text>
+  </g>
+
+  <g stroke="#9AA0A6" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <line x1="236" y1="122" x2="262" y2="122" marker-end="url(#arrow)"/>
+    <line x1="466" y1="122" x2="492" y2="122" marker-end="url(#arrow)"/>
+    <line x1="696" y1="122" x2="722" y2="122" marker-end="url(#arrow)"/>
+    <path d="M825,214 V244 Q825,252 817,252 H143 Q135,252 135,244 V220" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+  </g>
+
+  <rect x="306" y="240" width="348" height="24" rx="12" fill="#F6F8FC"/>
+  <text x="480" y="257" font-size="13" fill="#5F6368" text-anchor="middle">repeat — progress is saved, so it always resumes</text>
+
+  <text x="480" y="286" font-size="11.5" fill="#9AA0A6" text-anchor="middle">First run: notes Gmail's change counter, then labels the whole Inbox in chunks.</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+  <title id="t">Emails in the Inbox each get a sender label, which appears as a tidy Senders tree in the Gmail sidebar</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1A73E8"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#3C4043" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="420" rx="24" fill="#F6F8FC"/>
+
+  <!-- Inbox card -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="40" width="400" height="340" rx="16" fill="#FFFFFF"/>
+  </g>
+  <text x="64" y="76" font-size="16" font-weight="700" fill="#202124">Inbox</text>
+  <text x="416" y="76" font-size="12" fill="#5F6368" text-anchor="end">6 emails</text>
+
+  <g font-size="14">
+    <!-- row 1 -->
+    <circle cx="78" cy="122" r="15" fill="#F29900"/><text x="78" y="127" fill="#fff" font-weight="700" text-anchor="middle">A</text>
+    <text x="104" y="118" font-weight="600" fill="#202124">Amazon</text>
+    <text x="104" y="136" font-size="12" fill="#5F6368">Your order has shipped</text>
+    <rect x="332" y="112" width="88" height="20" rx="10" fill="#F29900" fill-opacity="0.15"/><text x="376" y="126" font-size="11" font-weight="600" fill="#B06F00" text-anchor="middle">amazon.com</text>
+    <line x1="60" y1="144" x2="420" y2="144" stroke="#F1F3F4"/>
+
+    <!-- row 2 -->
+    <circle cx="78" cy="166" r="15" fill="#24292F"/><text x="78" y="171" fill="#fff" font-weight="700" text-anchor="middle">G</text>
+    <text x="104" y="162" font-weight="600" fill="#202124">GitHub</text>
+    <text x="104" y="180" font-size="12" fill="#5F6368">New pull request</text>
+    <rect x="338" y="156" width="82" height="20" rx="10" fill="#24292F" fill-opacity="0.12"/><text x="379" y="170" font-size="11" font-weight="600" fill="#24292F" text-anchor="middle">github.com</text>
+    <line x1="60" y1="188" x2="420" y2="188" stroke="#F1F3F4"/>
+
+    <!-- row 3 -->
+    <circle cx="78" cy="210" r="15" fill="#9334E6"/><text x="78" y="215" fill="#fff" font-weight="700" text-anchor="middle">J</text>
+    <text x="104" y="206" font-weight="600" fill="#202124">Jane Doe</text>
+    <text x="104" y="224" font-size="12" fill="#5F6368">Dinner on Friday?</text>
+    <rect x="292" y="200" width="128" height="20" rx="10" fill="#9334E6" fill-opacity="0.14"/><text x="356" y="214" font-size="11" font-weight="600" fill="#7627BB" text-anchor="middle">jane.doe@gmail.com</text>
+    <line x1="60" y1="232" x2="420" y2="232" stroke="#F1F3F4"/>
+
+    <!-- row 4 -->
+    <circle cx="78" cy="254" r="15" fill="#0052CC"/><text x="78" y="259" fill="#fff" font-weight="700" text-anchor="middle">J</text>
+    <text x="104" y="250" font-weight="600" fill="#202124">Jira</text>
+    <text x="104" y="268" font-size="12" fill="#5F6368">PROJ-42 assigned to you</text>
+    <rect x="378" y="244" width="42" height="20" rx="10" fill="#0052CC" fill-opacity="0.13"/><text x="399" y="258" font-size="11" font-weight="600" fill="#0052CC" text-anchor="middle">jira</text>
+    <line x1="60" y1="276" x2="420" y2="276" stroke="#F1F3F4"/>
+
+    <!-- row 5: forged -->
+    <circle cx="78" cy="298" r="15" fill="#D93025"/><text x="78" y="303" fill="#fff" font-weight="700" text-anchor="middle">!</text>
+    <text x="104" y="294" font-weight="600" fill="#202124">“PayPal”</text>
+    <text x="104" y="312" font-size="12" fill="#5F6368">Account limited. Verify now</text>
+    <rect x="334" y="288" width="86" height="20" rx="10" fill="#D93025" fill-opacity="0.13"/><text x="377" y="302" font-size="11" font-weight="600" fill="#B3261E" text-anchor="middle">_unverified</text>
+    <line x1="60" y1="320" x2="420" y2="320" stroke="#F1F3F4"/>
+
+    <!-- row 6 -->
+    <circle cx="78" cy="342" r="15" fill="#F29900"/><text x="78" y="347" fill="#fff" font-weight="700" text-anchor="middle">A</text>
+    <text x="104" y="338" font-weight="600" fill="#202124">Amazon</text>
+    <text x="104" y="356" font-size="12" fill="#5F6368">Deal of the day</text>
+    <rect x="332" y="332" width="88" height="20" rx="10" fill="#F29900" fill-opacity="0.15"/><text x="376" y="346" font-size="11" font-weight="600" fill="#B06F00" text-anchor="middle">amazon.com</text>
+  </g>
+
+  <!-- arrow -->
+  <text x="490" y="196" font-size="12" fill="#5F6368" text-anchor="middle">every</text>
+  <text x="490" y="212" font-size="12" fill="#5F6368" text-anchor="middle">30 min</text>
+  <line x1="458" y1="230" x2="518" y2="230" stroke="#1A73E8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <!-- Labels card -->
+  <g filter="url(#shadow)">
+    <rect x="540" y="40" width="380" height="340" rx="16" fill="#FFFFFF"/>
+  </g>
+  <text x="564" y="76" font-size="16" font-weight="700" fill="#202124">Labels</text>
+
+  <g font-size="14">
+    <path d="M566,104 h14 l7,7 l-7,7 h-14 z" fill="#5F6368"/>
+    <text x="598" y="116" font-weight="700" fill="#202124">Senders</text>
+
+    <path d="M576,124 V316 M576,156 H592 M576,196 H592 M576,236 H592 M576,276 H592 M576,316 H592" stroke="#DADCE0" stroke-width="2" fill="none"/>
+
+    <path d="M600,149 h12 l6,7 l-6,7 h-12 z" fill="#F29900"/>
+    <text x="628" y="161" fill="#202124">amazon.com</text><text x="896" y="161" fill="#5F6368" text-anchor="end">2</text>
+
+    <path d="M600,189 h12 l6,7 l-6,7 h-12 z" fill="#24292F"/>
+    <text x="628" y="201" fill="#202124">github.com</text><text x="896" y="201" fill="#5F6368" text-anchor="end">1</text>
+
+    <path d="M600,229 h12 l6,7 l-6,7 h-12 z" fill="#9334E6"/>
+    <text x="628" y="241" fill="#202124">jane.doe@gmail.com</text><text x="896" y="241" fill="#5F6368" text-anchor="end">1</text>
+
+    <path d="M600,269 h12 l6,7 l-6,7 h-12 z" fill="#0052CC"/>
+    <text x="628" y="281" fill="#202124">jira</text><text x="896" y="281" fill="#5F6368" text-anchor="end">1</text>
+
+    <rect x="594" y="300" width="314" height="32" rx="8" fill="#D93025" fill-opacity="0.08"/>
+    <path d="M600,309 h12 l6,7 l-6,7 h-12 z" fill="#D93025"/>
+    <text x="628" y="321" font-weight="600" fill="#B3261E">_unverified</text><text x="896" y="321" fill="#B3261E" text-anchor="end">1</text>
+  </g>
+
+  <text x="730" y="360" font-size="12" fill="#5F6368" text-anchor="middle">Archive an email and its label goes. Empty labels are removed.</text>
+</svg>
