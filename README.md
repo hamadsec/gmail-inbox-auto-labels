@@ -1,6 +1,6 @@
 <div align="center">
 
-# Gmail Sender Labels
+# Gmail Inbox Auto Labels
 
 **Your Inbox, grouped by who sent it, with a red flag on anyone pretending.**
 
@@ -41,12 +41,12 @@ Anyone can type any address into the "From" line. So the script only uses a send
 
 ## Install in 5 minutes
 
-1. Open [script.google.com](https://script.google.com) → **New project** and name it *Gmail Sender Labels*.
+1. Open [script.google.com](https://script.google.com) → **New project** and name it *Gmail Inbox Auto Labels*.
 2. **Services** (the **+** in the sidebar) → **Gmail API** → **Add**.
 3. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**.
 4. Replace `appsscript.json` and `Code.gs` with this repo's [`appsscript.json`](appsscript.json) and [`Code.gs`](Code.gs), then save.
 5. Choose `setup` in the function dropdown and click **Run**.
-6. Approve the permissions. Google warns **"Google hasn't verified this app"**. That's expected, because you are the developer of your own copy. Click **Advanced → Go to Gmail Sender Labels (unsafe) → Allow**.
+6. Approve the permissions. Google warns **"Google hasn't verified this app"**. That's expected, because you are the developer of your own copy. Click **Advanced → Go to Gmail Inbox Auto Labels (unsafe) → Allow**.
 
 Done. `setup()` labels your Inbox and checks for changes every 30 minutes. Watch it work under **Executions**.
 
@@ -55,7 +55,7 @@ Done. `setup()` labels your Inbox and checks for changes every 30 minutes. Watch
 <details>
 <summary><b>Prefer the command line?</b></summary>
 
-With [clasp](https://github.com/google/clasp): run `clasp create --type standalone --title "Gmail Sender Labels"`, then `clasp push`. Then run `setup` once from the editor to approve the permissions.
+With [clasp](https://github.com/google/clasp): run `clasp create --type standalone --title "Gmail Inbox Auto Labels"`, then `clasp push`. Then run `setup` once from the editor to approve the permissions.
 </details>
 
 ## Commands

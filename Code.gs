@@ -1,5 +1,5 @@
   /**
-   * Gmail Sender Labels
+   * Gmail Inbox Auto Labels
    *
    * Keeps exactly one sender label on every message in your Inbox:
    *
